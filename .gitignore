@@ -1,0 +1,6 @@
+preview-trial/
+*.mp4
+*.mov
+*.npz
+private/
+dist/

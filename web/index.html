@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#dbd5c9">
+<meta name="format-detection" content="telephone=no">
+<title>舞迹</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="room" class="room" aria-hidden="true">
+  <div class="plaster"></div>
+  <div class="light"><i></i><i></i></div>
+  <div id="dust" class="dust"></div>
+</div>
+
+<main id="gate" class="gate">
+  <div class="gate-inner">
+    <h1 class="gate-title">舞迹</h1>
+    <form id="gate-form" class="gate-form" autocomplete="off" novalidate>
+      <input id="pw" type="password" aria-label="口令" autocomplete="current-password" enterkeyhint="go" spellcheck="false">
+      <button id="go" type="submit" aria-label="进入">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg>
+      </button>
+    </form>
+  </div>
+</main>
+
+<main id="wall" class="wall" hidden>
+  <header class="masthead">
+    <h1 class="mast-title">舞迹</h1>
+    <div class="mast-side">
+      <p class="mast-sub">Traces of dance</p>
+      <p class="mast-count">七支舞 · 七种笔迹</p>
+    </div>
+  </header>
+  <section id="works" class="works" aria-label="作品"></section>
+  <footer class="colophon">
+    <p>每支舞，都留下一幅只属于它的线。</p>
+    <p class="colophon-small">线迹取自手腕与脚踝在舞中划过的轨迹</p>
+  </footer>
+</main>
+
+<div id="player" class="player" hidden>
+  <div id="player-bg" class="player-bg"></div>
+  <div id="pfx-back" class="pfx"></div>
+  <div id="pcontent" class="pcontent">
+    <div id="stage" class="stage">
+      <video id="video" playsinline webkit-playsinline preload="auto" disablepictureinpicture
+             disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback"></video>
+      <canvas id="reveal" class="layer"></canvas>
+      <div id="inklayer" class="inklayer">
+        <canvas id="ghost" class="layer"></canvas>
+        <canvas id="sig" class="layer"></canvas>
+      </div>
+      <div id="tip" class="tip"></div>
+    </div>
+  </div>
+  <div id="pfx-front" class="pfx front"></div>
+  <div id="plabel" class="plabel"></div>
+  <div id="pausemark" class="pausemark" aria-hidden="true"><i></i><i></i></div>
+  <button id="close" class="close" aria-label="返回">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+</div>
+
+<script src="js/tex.js"></script>
+<script src="js/ink.js"></script>
+<script src="js/styles.js"></script>
+<script src="js/vault.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
