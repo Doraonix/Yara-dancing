@@ -90,7 +90,7 @@
           b0 = i;
         }
       }
-      strokes.push({ role: ph.role, conf, pts, breaths, seed, t0: pts[0].t, t1: pts[pts.length - 1].t, sig: !!ph.sig });
+      strokes.push({ role: ph.role, conf, pts, breaths, seed, idx: si, total, t0: pts[0].t, t1: pts[pts.length - 1].t, sig: !!ph.sig });
     });
     // lanes: strokes that overlap in time get different wet layers
     const laneEnd = [];
@@ -99,7 +99,7 @@
       if (l < 0) { l = laneEnd.length; laneEnd.push(0); }
       laneEnd[l] = st.t1; st.lane = l;
     });
-    return { W, H, CW: Math.ceil(view.w), CH: Math.ceil(view.h), strokes, lanes: laneEnd.length, duration: dance.duration };
+    return { W, H, ox, oy, CW: Math.ceil(view.w), CH: Math.ceil(view.h), strokes, lanes: laneEnd.length, duration: dance.duration };
   }
 
   function inkSegments(ctx, st, from, to, color, clipStart, clipEnd) {
@@ -284,5 +284,5 @@
   }
   const unionBox = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
 
-  root.Ink = { ROLES, prepare, drawAll, drawGhost, drawPartial, inkSegments, Live, frameBox, unionBox };
+  root.Ink = { ROLES, vnoise, makeCanvas, prepare, drawAll, drawGhost, drawPartial, inkSegments, Live, frameBox, unionBox };
 })(typeof window !== "undefined" ? window : globalThis);

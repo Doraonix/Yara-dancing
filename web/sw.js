@@ -2,7 +2,7 @@
  * Everything cached here is either public page code or already-encrypted data,
  * so the cache never holds anything readable without the password. */
 const VERSION = "wuji-__BUILD__";
-const SHELL = ["./", "index.html", "css/style.css", "js/ink.js", "js/vault.js", "js/app.js",
+const SHELL = ["./", "index.html", "css/style.css", "js/tex.js", "js/ink.js", "js/styles.js", "js/vault.js", "js/app.js",
   "fonts/wuji-sc.woff2", "fonts/wuji-latin.woff2", "fonts/wuji-latin-italic.woff2", "data/vault.json", "data/m.bin"];
 
 self.addEventListener("install", (e) => {

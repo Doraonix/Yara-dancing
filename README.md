@@ -1,12 +1,14 @@
 # 舞迹 · Traces of dance
 
-A password-protected web page made from dance videos. Each dance becomes one ink drawing. The drawing is made from the most expressive phrases of the wrists and ankles. When a drawing is opened, its strokes are drawn in time with the music, and the original video then emerges from the lines.
+A password-protected web page made from dance videos. Each dance becomes one line drawing, hung on a shared exhibition wall. The drawing is made from the most expressive phrases of the wrists and ankles. When a drawing is opened, its strokes are drawn in time with the music, and the original video then emerges from the lines.
+
+Each work has its own visual style (palette, background, line technique, typography, film emergence and ambient motion), chosen from its music and movement. The entry from the wall, the emergence of the film and the controls are the same for all of them.
 
 This repository holds **code only**. Videos, pose data, configs and builds stay in a private working folder (`WORKDIR`) and are never committed.
 
 ## Dependencies
 
-- Python 3.11+: `pip install mediapipe numpy scipy opencv-python cryptography fonttools brotli`
+- Python 3.11+: `pip install mediapipe numpy scipy opencv-python cryptography fonttools brotli librosa`
 - ffmpeg
 - `WORKDIR/models/pose_landmarker_heavy.task` (MediaPipe Pose Landmarker heavy)
 - `WORKDIR/fonts/`: Noto Serif SC (variable) and Cormorant Garamond, both OFL
@@ -22,7 +24,7 @@ This repository holds **code only**. Videos, pose data, configs and builds stay 
       "src": "src/原视频.mp4",
       "crop": [x, y, w, h],
       "t0": 0.0, "t1": 12.0,
-      "ink": "38,43,51", "inkName": "松烟",
+      "style": "sumi", "name": "松烟",
       "date": "", "line": ""
     }
   ]
@@ -31,6 +33,8 @@ This repository holds **code only**. Videos, pose data, configs and builds stay 
 
 - `crop` cuts out the screen-recording chrome, in source-video pixels.
 - `t0`/`t1` trim the clip (seconds).
+- `style` picks the work's visual style: `glow` (light painting), `wash` (watercolour), `collage` (cut paper), `film` (film stock), `sumi` (ink), `cons` (constructivist poster) or `riso` (two-colour risograph). The styles live in `web/js/styles.js`.
+- `name` is the work's title on its wall label and page.
 - `date` and `line` are shown under the finished drawing. Leave them empty to show nothing.
 
 ## Add a new video
@@ -39,6 +43,15 @@ This repository holds **code only**. Videos, pose data, configs and builds stay 
 2. Run `python pipeline/process.py WORKDIR/wuji.json WORKDIR --only <id>`. This runs pose extraction, cleaning and phrase selection.
 3. Look at `WORKDIR/check/<id>.jpg`. The cleaned trails should sit on the wrists and ankles.
 4. Run `python pipeline/build.py WORKDIR/wuji.json WORKDIR OUTDIR` to rebuild. It asks for the password twice.
+
+`build.py` also runs `pipeline/audio_features.py` on each encoded film (onsets, beats, stops and the bass envelope). Some styles use these to place marks on the beat or move with the bass. The results are cached next to the film and stored only inside the encrypted manifest.
+
+## Code
+
+- `web/js/tex.js`: procedural textures (paper tooth, fibres, grain, clouds, halftone). No images are downloaded.
+- `web/js/ink.js`: stroke preparation and the ink renderer.
+- `web/js/styles.js`: the seven styles and the `Painter` that draws them live and as still images.
+- `web/js/app.js`: wall, player, progress memory.
 
 ## Output
 

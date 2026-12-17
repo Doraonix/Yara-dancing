@@ -23,6 +23,7 @@ from cryptography.hazmat.primitives import hashes
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "..", "web")
+JS_FILES = ("tex.js", "ink.js", "styles.js", "vault.js", "app.js")
 b64 = lambda b: base64.b64encode(b).decode()
 
 
@@ -59,7 +60,7 @@ def subset_fonts(fontdir, outdir, text):
         if not os.path.exists(p):
             p = os.path.join(fontdir, src.replace("[", "%5B").replace("]", "%5D"))
         args = [py, "-m", "fontTools.subset", p, f"--output-file={os.path.join(outdir, dst)}", "--flavor=woff2",
-                "--layout-features=kern,liga,onum,lnum,pnum,tnum,palt", "--no-hinting", "--desubroutinize"]
+                "--layout-features=kern,liga,onum,lnum,pnum,tnum,palt,vert,vrt2", "--no-hinting", "--desubroutinize"]
         args.append(f"--text={ch}" if ch else "--unicodes=U+0020-007E,U+00A0-00FF,U+2018-201F,U+2013-2014,U+2026,U+2032-2033")
         subprocess.run(args, check=True)
 
@@ -91,12 +92,16 @@ def main():
         mp4 = os.path.join(vdir, f"{d['id']}-{tag}.mp4")
         if not os.path.exists(mp4):
             print("encode", d["id"]); encode_video(os.path.join(base, d["src"]), mp4, d["crop"], d["t0"], d["t1"])
+        au = mp4[:-4] + ".audio.json"
+        if not os.path.exists(au):
+            subprocess.run([sys.executable, os.path.join(HERE, "audio_features.py"), mp4, au], check=True)
         name = "v/" + secrets.token_hex(8) + ".bin"
         blob = seal(K, open(mp4, "rb").read())
         open(os.path.join(site, "data", name), "wb").write(blob); files[name] = blob
         entry = {k: comp[k] for k in ("fps", "duration", "aspect", "phrases", "tip", "tipfps", "lead", "bodybox", "compbox")}
-        entry.update(ink=d["ink"], inkName=d.get("inkName", ""),
-                     date=d.get("date", ""), line=d.get("line", ""), video=name)
+        entry.update(style=d.get("style", "sumi"), name=d.get("name", ""),
+                     date=d.get("date", ""), line=d.get("line", ""), video=name,
+                     au=json.load(open(au)))
         # stable id for "seen" memory across rebuilds, without exposing file names
         entry["id"] = hashlib.sha256(("wuji" + d["id"]).encode()).hexdigest()[:10]
         dances.append(entry)
@@ -117,11 +122,14 @@ def main():
     shutil.copy(os.path.join(WEB, "index.html"), site)
     build_id = hashlib.sha1(b"".join(files[k] for k in sorted(files))[:1 << 20] + manifest[:64]).hexdigest()[:10]
     sw = open(os.path.join(WEB, "sw.js")).read().replace("__BUILD__", build_id)
+    missing = [f for f in JS_FILES if f'"js/{f}"' not in sw]
+    if missing: sys.exit(f"sw.js offline list is missing: {', '.join(missing)}")
     open(os.path.join(site, "sw.js"), "w").write(sw)
     open(os.path.join(site, "robots.txt"), "w").write("User-agent: *\nDisallow: /\n")
     shutil.copy(os.path.join(WEB, "tools", "change-password.html"), os.path.join(a.out, "改口令.html"))
-    text = open(os.path.join(WEB, "index.html"), encoding="utf-8").read() + open(os.path.join(WEB, "js", "app.js"), encoding="utf-8").read()
-    text += "".join(d.get("date", "") + d.get("line", "") + d.get("inkName", "") for d in cfg["dances"]) + cfg.get("title", "")
+    text = open(os.path.join(WEB, "index.html"), encoding="utf-8").read()
+    text += "".join(open(os.path.join(WEB, "js", f), encoding="utf-8").read() for f in JS_FILES)
+    text += "".join(d.get("date", "") + d.get("line", "") + d.get("name", "") for d in cfg["dances"]) + cfg.get("title", "")
     subset_fonts(fontdir, os.path.join(site, "fonts"), re.sub(r"[\x00-\x7f]", "", text))
 
     # single offline file
@@ -132,7 +140,7 @@ def main():
         css = css.replace(f"url(../fonts/{f}.woff2)", f"url(data:font/woff2;base64,{data})")
     html = html.replace('<link rel="stylesheet" href="css/style.css">', "<style>\n" + css + "\n</style>")
     html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="wuji-inline" content="1">')
-    for js in ("ink", "vault", "app"):
+    for js in (f[:-3] for f in JS_FILES):
         code = open(os.path.join(site, "js", js + ".js"), encoding="utf-8").read().replace("</script", "<\\/script")
         html = html.replace(f'<script src="js/{js}.js"></script>', "<script>\n" + code + "\n</script>")
     blocks = [f'<script type="application/octet-stream" data-f="vault.json">{json.dumps(vault)}</script>']
