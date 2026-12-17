@@ -97,6 +97,15 @@
       wrong();
     } finally { form.classList.remove("busy"); }
   });
+  // a build without a password: show the title for a moment, then walk onto the wall
+  Vault.openKey().then(async (key) => {
+    if (!key) return;
+    form.style.visibility = "hidden";
+    KEY = key;
+    M = JSON.parse(new TextDecoder().decode(await Vault.open(key, "m.bin")));
+    await Promise.all([surfaces, fontsReady, new Promise((r) => setTimeout(r, 1200))]);
+    enterWall();
+  }).catch((err) => console.warn(err));
   function wrong() {
     form.classList.remove("wrong"); void form.offsetWidth; form.classList.add("wrong");
     pw.value = ""; pw.focus();

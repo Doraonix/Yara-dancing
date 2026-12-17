@@ -58,11 +58,17 @@
     return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
   }
 
+  /** For a build made without a password: the content key, else null. */
+  async function openKey() {
+    const v = await vaultInfo();
+    return v.open ? crypto.subtle.importKey("raw", b64(v.open), "AES-GCM", false, ["decrypt"]) : null;
+  }
+
   /** Decrypt a stored file: 12-byte IV followed by ciphertext+tag. */
   async function open(key, name) {
     const b = await bytes(name);
     return crypto.subtle.decrypt({ name: "AES-GCM", iv: b.subarray(0, 12) }, key, b.subarray(12));
   }
 
-  window.Vault = { unlock, open };
+  window.Vault = { unlock, open, openKey };
 })();

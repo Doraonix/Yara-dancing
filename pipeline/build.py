@@ -69,11 +69,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("config"); ap.add_argument("work"); ap.add_argument("out")
     ap.add_argument("--fonts", default=None); ap.add_argument("--iter", type=int, default=600000)
+    ap.add_argument("--open", action="store_true", help="no password: the page opens straight onto the wall")
     a = ap.parse_args()
     cfg = json.load(open(a.config)); base = os.path.dirname(os.path.abspath(a.config))
     fontdir = a.fonts or os.path.join(a.work, "fonts")
 
-    pw = os.environ.get("WUJI_PASSWORD")
+    pw = "-" * 6 if a.open else os.environ.get("WUJI_PASSWORD")
     if not pw:
         pw = getpass.getpass("设置访问口令: "); pw2 = getpass.getpass("再输入一次: ")
         if pw != pw2: sys.exit("两次输入不一致")
@@ -113,6 +114,8 @@ def main():
     salt = secrets.token_bytes(16); iv = secrets.token_bytes(12)
     vault = {"v": 1, "kdf": "PBKDF2-SHA256", "iter": a.iter, "salt": b64(salt), "iv": b64(iv),
              "wrapped": b64(AESGCM(kek_from(pw, salt, a.iter)).encrypt(iv, K, None))}
+    if a.open:  # no password: the content key is stored as is
+        vault = {"v": 1, "open": b64(K)}
     json.dump(vault, open(os.path.join(site, "data", "vault.json"), "w"))
     del pw, K
 

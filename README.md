@@ -42,7 +42,7 @@ This repository holds **code only**. Videos, pose data, configs and builds stay 
 1. Put the video in `WORKDIR/src/` and add an entry to `wuji.json`.
 2. Run `python pipeline/process.py WORKDIR/wuji.json WORKDIR --only <id>`. This runs pose extraction, cleaning and phrase selection.
 3. Look at `WORKDIR/check/<id>.jpg`. The cleaned trails should sit on the wrists and ankles.
-4. Run `python pipeline/build.py WORKDIR/wuji.json WORKDIR OUTDIR` to rebuild. It asks for the password twice.
+4. Run `python pipeline/build.py WORKDIR/wuji.json WORKDIR OUTDIR` to rebuild. It asks for the password twice. With `--open`, there is no password: the page shows the title and walks straight onto the wall (the content key is then stored in the page, so anyone with the file can watch).
 
 `build.py` also runs `pipeline/audio_features.py` on each encoded film (onsets, beats, stops and the bass envelope). Some styles use these to place marks on the beat or move with the bass. The results are cached next to the film and stored only inside the encrypted manifest.
 
