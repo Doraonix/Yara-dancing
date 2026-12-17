@@ -133,7 +133,8 @@ def main():
         out[k] = strokes
 
     res = {"fps": fps, "duration": round(float(t[-1]), 3), "t0": a.t0, "t1": a.t1,
-           "aspect": round(float(W) / float(H), 5), "torso": round(torso / H, 4), "tracks": out}
+           "aspect": round(float(W) / float(H), 5), "torso": round(torso / H, 4), "tracks": out,
+           "quality": {k: round(1 - report["rejected"].get(k, n) / n, 3) for k in JOINTS}}
     json.dump(res, open(a.out, "w"), separators=(",", ":"))
     if a.report:
         print(json.dumps(report, ensure_ascii=False))
